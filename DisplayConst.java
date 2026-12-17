@@ -1,0 +1,25 @@
+// This is Group 8's code, which hasn't been touched outside this comment
+ 
+import java.awt.Color;
+import java.util.HashMap;
+
+public class DisplayConst {
+    public static final HashMap<Character, Color> boxColors = new HashMap<>();
+
+    public static final Color truckColor = Color.lightGray;
+    public static final Color backgroundColor = Color.BLACK;
+    public static final Color warehouseColor = Color.gray;
+    public static final Color warehouseOutlineColor = Color.black;
+
+    static {
+        boxColors.put('A', new Color(255, 150, 150)); // Red
+        boxColors.put('B', new Color(150, 200, 255)); // Blue
+        boxColors.put('C', new Color(150, 220, 150)); // Green
+        boxColors.put('D', new Color(255, 220, 130)); // Orange
+        boxColors.put('E', new Color(155, 220, 230)); // Yellow
+    }
+
+    // Prevent instantiation
+    private DisplayConst() {
+    }
+}
