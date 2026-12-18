@@ -73,6 +73,7 @@ public class PlacementSystem {
                 }
             }
         }
+        printSummary();
     }
 
     private void placeBox(Box box, Truck truck, Warehouse warehouse) {
@@ -125,14 +126,33 @@ public class PlacementSystem {
 
     public void forceBox(Truck truck, Box box) {
         forcedBoxes.put(box, truck);
+        reset();
         placeBoxes();
+        for (Warehouse w : warehouses) {
+            w.arrangeBoxes();
+        }
     }
-    public void unforceBox(Box box, Warehouse warehouse) {
-        forcedBoxes.remove(box);
+    public void moveToWarehouse(Box box, Warehouse warehouse) {
+        if (forcedBoxes.containsKey(box)) {
+            forcedBoxes.remove(box);
+        }
         box.getInTruck().removeBox(box);
         box.setInTruck(null);
         warehouse.addBox(box);
+        box.setShippable(false); //temporarily keep in warehouse so visually it doesnt seem like nothing changed; next placement algorithm will allocate to truck
+        reset();
         placeBoxes();
+        for (Warehouse w : warehouses) {
+            w.arrangeBoxes();
+        }
+        box.setShippable(true);
+    }
+    public void moveToWarehouse(Box box, int warehouseID) {
+        for (Warehouse w : warehouses) {
+            if (w.getId() == warehouseID) {
+                moveToWarehouse(box, w);
+            }
+        }
     }
 
     private double getTargetDensity(Truck t) {
@@ -145,4 +165,35 @@ public class PlacementSystem {
     private double getBoxDensity(Box b) {
         return ((double) b.getWeight()) / (b.getLength(true)*(b.getWidth(true)));
     } 
+
+    //deletes all reference of previous placement except for if boxes are still forced (and to where)
+    private void reset() {
+        unplaceable.clear();
+        for (Warehouse w : warehouses) {
+            for (Truck t : w.getTrucks()) {
+                for (Box b: t.getBoxes()) {
+                    b.setInWarehouse();
+                    w.addBox(b);
+                }
+                t.getBoxes().clear();
+                t.clearWeight();
+            }
+        }
+    }
+    public void printSummary() {
+        for (Warehouse w : warehouses) {
+            w.arrangeBoxes();
+            System.out.println("=== Warehouse: " + w.getId() + " ===");
+            for (Truck t : w.trucks) {
+                System.out.println(t.getId() + " weight: " + t.getWeight() + "/" + t.getMaxWeight());
+                for (Box placed : t.getBoxes()) {
+                    System.out.println("  - " + placed + " at (" + placed.getXPos(true) + ", " + placed.getYPos(true) + ")");
+                }
+            }
+            System.out.println("Remaining unplaced in " + w.getId() + ": " + w.boxes.size());
+            for (Box rem : w.boxes) {
+                System.out.println("  * " + rem);
+            }
+        }
+    }
 }

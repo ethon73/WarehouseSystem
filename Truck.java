@@ -82,6 +82,7 @@ public class Truck {
     public int getHeight() {return height;}
     public int getWeight() {return weight;}
     public int getMaxWeight() {return maxWeight;}
+    public void clearWeight() {weight = 0;}
     public ArrayList<Box> getBoxes() {return boxes;}
     public ArrayList<Box> getBoxesOnTruck() {return boxes;} //for DisplaySystem Compatibility
     public boolean addBox(Box b, int x, int y) { //for DisplaySystem Compatibility
@@ -99,65 +100,5 @@ public class Truck {
     int[] findFirstFit(Box box, Box ignoredBox) {
         return findFirstFit(box);
     }
-    // public boolean canFit(Box box, int x, int y){
-    //     return canFit(box, x, y, null);
-    // }
-
-    // private boolean canFit(Box box, int x, int y, Box ignoredBox) {
-    //     if (box == null || x < 0 || y < 0) {
-    //         return false;
-    //     }
-    //     int boxLength = box.getLength();
-    //     int boxWidth = box.getWidth();
-    //     int boxHeight = box.getHeight();
-
-    //     // Check truck dimensions
-    //     if (boxLength > length || boxWidth > width) {
-    //         return false;
-    //     }
-
-    //     // Check truck height
-    //     if (boxHeight > height) {
-    //         return false;
-    //     }
-
-    //     // Check maximum weight
-    //     long resultingWeight = (long) weight + box.getWeight();
-    //     if (ignoredBox != null && boxes.contains(ignoredBox)) {
-    //         resultingWeight -= ignoredBox.getWeight();
-    //     }
-    //     if (resultingWeight > maxWeight) {
-    //         return false;
-    //     }
-
-    //     // Check whether the box fits within the truck boundaries
-    //     if ((long) x + boxLength > length || (long) y + boxWidth > width) {
-    //         return false;
-    //     }
-
-    //     // Check whether the box overlaps with existing boxes
-    //     for (Box existing : boxes) {
-    //         if (existing == ignoredBox) {
-    //             continue;
-    //         }
-
-    //         int existingX = existing.getXPos();
-    //         int existingY = existing.getYPos();
-
-    //         int existingLength = existing.getLength();
-    //         int existingWidth = existing.getWidth();
-
-    //         boolean overlaps =
-    //                 x < (long) existingX + existingLength &&
-    //                         (long) x + boxLength > existingX &&
-    //                         y < (long) existingY + existingWidth &&
-    //                         (long) y + boxWidth > existingY;
-
-    //         if (overlaps) {
-    //             return false;
-    //         }
-    //     }
-    //     return true;
-    // }
 }
 

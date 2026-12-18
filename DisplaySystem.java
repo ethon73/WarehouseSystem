@@ -1,4 +1,4 @@
-// This is Group 8's code, which hasn't been touched outside this comment
+// This is Group 8's code, which we only edited in a couple areas (flagged) out of necessity
 
 import java.awt.*;
 import java.awt.geom.Rectangle2D;
@@ -27,6 +27,7 @@ public class DisplaySystem {
     private static final double WAREHOUSE_GAP = 50.0;
 
     private ArrayList<Warehouse> warehouses;
+    private PlacementSystem placementSystem;
     private Map<Character, BoxType> boxTypes = new HashMap<>();
     private Warehouse selectedWarehouse;
     private Truck selectedTruck;
@@ -35,8 +36,11 @@ public class DisplaySystem {
     private final ArrayList<Hit> hits = new ArrayList<>();
     private double zoom = 1.0;
 
-    public DisplaySystem() { this(new ArrayList<>()); }
-    public DisplaySystem(ArrayList<Warehouse> whs) { this.warehouses = whs; }
+    public DisplaySystem(PlacementSystem placer) { this(new ArrayList<>(), placer); }
+    public DisplaySystem(ArrayList<Warehouse> whs, PlacementSystem placer) { 
+        this.warehouses = whs; 
+        this.placementSystem = placer;
+    }
 
     public void setWarehouse(ArrayList<Warehouse> whs) {
         warehouses = whs;
@@ -87,7 +91,7 @@ public class DisplaySystem {
         }
 
         Box box = new Box(type, boxId, weight);
-        int[] position = warehouse.findFirstFit(box);
+        int[] position = warehouse.findFirstFit(box); //note this is just visual, actual placement occurs when alg is called next from another action, so visually makes sense
         if (position == null) {
             throw new IllegalArgumentException("The box does not fit in warehouse " + warehouseId + ".");
         }
@@ -98,6 +102,7 @@ public class DisplaySystem {
         refresh();
     }
 
+    //CHANGED POSITION STUFF TO RERUNNING PLACEMENT ALGORITHM INSTEAD (So more optimal then just moving stuff and placing randomly)
     public void moveBox(String boxId, String destinationType, String destinationId) {
         if (boxId == null || boxId.isBlank()) {
             throw new IllegalArgumentException("Box ID is required.");
@@ -124,34 +129,35 @@ public class DisplaySystem {
             if (destinationWarehouse == null) {
                 throw new IllegalArgumentException("Warehouse " + warehouseId + " was not found.");
             }
-            position = destinationWarehouse.findFirstFit(
-                    source.box(), source.warehouse() == destinationWarehouse ? source.box() : null);
+            // position = destinationWarehouse.findFirstFit(
+            //         source.box(), source.warehouse() == destinationWarehouse ? source.box() : null);
+            placementSystem.moveToWarehouse(source.box(), destinationWarehouse);
         } else if ("Truck".equals(destinationType)) {
             destinationTruck = findTruck(destinationId);
             if (destinationTruck == null) {
                 throw new IllegalArgumentException("Truck " + destinationId + " was not found.");
             }
-            position = destinationTruck.findFirstFit(
-                    source.box(), source.truck() == destinationTruck ? source.box() : null);
+            // position = destinationTruck.findFirstFit(
+            //         source.box(), source.truck() == destinationTruck ? source.box() : null);
+            placementSystem.forceBox(destinationTruck, source.box());
         } else {
             throw new IllegalArgumentException("Unsupported destination type.");
         }
-        if (position == null) {
-            throw new IllegalArgumentException("The box does not fit in the selected destination.");
-        }
-
-        int oldX = source.box().getXPos();
-        int oldY = source.box().getYPos();
-        removeBox(source);
-        source.box().setPosition(position[0], position[1]);
-        boolean added = destinationWarehouse != null
-                ? destinationWarehouse.addBox(source.box())
-                : destinationTruck.addBox(source.box(), position[0], position[1]);
-        if (!added) {
-            source.box().setPosition(oldX, oldY);
-            restoreBox(source);
-            throw new IllegalStateException("The box could not be moved; its original location was restored.");
-        }
+        // if (position == null) {
+        //     throw new IllegalArgumentException("The box does not fit in the selected destination.");
+        // }
+        // int oldX = source.box().getXPos();
+        // int oldY = source.box().getYPos();
+        // removeBox(source);
+        // source.box().setPosition(position[0], position[1]);
+        // boolean added = destinationWarehouse != null
+        //         ? destinationWarehouse.addBox(source.box())
+        //         : destinationTruck.addBox(source.box(), position[0], position[1]);
+        // if (!added) {
+        //     source.box().setPosition(oldX, oldY);
+        //     restoreBox(source);
+        //     throw new IllegalStateException("The box could not be moved; its original location was restored.");
+        // }
         refresh();
     }
 
